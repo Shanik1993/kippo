@@ -17,12 +17,14 @@ export function SiteHeader() {
           href="/"
           className="inline-flex items-center gap-2.5 rounded-xl px-2 py-1 text-xl font-black tracking-tight text-white transition hover:text-sky-300"
         >
-          <span
+          <img
+            src="/logo.svg"
+            alt=""
             aria-hidden="true"
-            className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 text-lg shadow-md shadow-sky-500/20"
-          >
-            🎮
-          </span>
+            width={36}
+            height={36}
+            className="size-9 rounded-xl shadow-md shadow-sky-500/20"
+          />
           <span>
             Kip<span className="text-sky-400">po</span>
           </span>

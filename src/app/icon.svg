@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="kippo-icon-bg" x1="8" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="55%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#EC4899" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#kippo-icon-bg)" />
+  <path d="M19 18v28a3 3 0 0 0 6 0V36l13.5 11.4a3 3 0 1 0 3.9-4.6L30.2 32.5 42.3 21.3a3 3 0 1 0-4.1-4.4L25 29.2V18a3 3 0 0 0-6 0Z" fill="#FFFFFF" />
+  <circle cx="46" cy="18" r="4" fill="#FACC15" />
+</svg>
