@@ -30,6 +30,10 @@ export function AdSlot({
     }
   }, [clientId]);
 
+  if (!clientId) {
+    return null;
+  }
+
   const minHeightClass =
     format === "rectangle" ? "min-h-[250px]" : "min-h-[96px]";
 
@@ -41,25 +45,14 @@ export function AdSlot({
       <span className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
         Advertisement
       </span>
-      {clientId ? (
-        <ins
-          className="adsbygoogle block w-full"
-          style={{ display: "block" }}
-          data-ad-client={clientId}
-          data-ad-slot={slotId}
-          data-ad-format="auto"
-          data-full-width-responsive="true"
-        />
-      ) : (
-        <p className="text-xs text-slate-400">
-          Google AdSense Slot ({slotId}) — set{" "}
-          <code className="rounded bg-white/10 px-1.5 py-0.5 text-sky-300">
-            NEXT_PUBLIC_ADSENSE_CLIENT_ID
-          </code>{" "}
-          in <code className="rounded bg-white/10 px-1.5 py-0.5">.env.local</code>{" "}
-          to activate live ads.
-        </p>
-      )}
+      <ins
+        className="adsbygoogle block w-full"
+        style={{ display: "block" }}
+        data-ad-client={clientId}
+        data-ad-slot={slotId}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
     </aside>
   );
 }
