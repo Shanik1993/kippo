@@ -1,3 +1,5 @@
+import gmFeed from "./gm-feed.json";
+
 export type GameCategory =
   | "Action"
   | "Puzzle"
@@ -18,13 +20,8 @@ export interface Game {
   tags: string[];
   description: string;
   instructions: string[];
-  /**
-   * Embed URL for the game iframe.
-   * For distribution networks, use their embed endpoint, e.g.:
-   * - GameDistribution: https://html5.gamedistribution.com/<GAME_ID>/?gd_sdk_referrer_url=https://yourdomain.com/games/<slug>
-   * - GameMonetize: https://html5.gamemonetize.co/<GAME_ID>/
-   */
   embedUrl: string;
+  thumb?: string;
   provider: GameProvider;
   aspectRatio: "16/9" | "4/3";
   featured?: boolean;
@@ -44,7 +41,61 @@ export const CATEGORIES: GameCategory[] = [
   "Strategy",
 ];
 
-export const GAMES: Game[] = [
+interface RawGmGame {
+  id: string;
+  title: string;
+  description: string;
+  instructions: string;
+  url: string;
+  category: string;
+  tags: string;
+  thumb: string;
+  width: string;
+  height: string;
+}
+
+const ACCENT_PALETTE: Array<[string, string]> = [
+  ["#0ea5e9", "#2563eb"],
+  ["#10b981", "#059669"],
+  ["#f59e0b", "#d97706"],
+  ["#ec4899", "#be185d"],
+  ["#8b5cf6", "#6d28d9"],
+  ["#ef4444", "#b91c1c"],
+];
+
+function mapCategory(raw: string): GameCategory {
+  const c = raw.trim().toLowerCase();
+  if (c === "racing") return "Racing";
+  if (c === "puzzle") return "Puzzle";
+  if (c === "sports") return "Sports";
+  if (c === "shooting" || c === "adventure" || c === "3d" || c === "boys") {
+    return "Action";
+  }
+  if (c === "strategy") return "Strategy";
+  return "Arcade";
+}
+
+function toSlug(title: string, id: string): string {
+  const base = title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return base ? `${base}-${id}` : `game-${id}`;
+}
+
+function cleanText(text: string): string {
+  return text
+    .replace(/\buarr\b/g, "↑")
+    .replace(/\bdarr\b/g, "↓")
+    .replace(/\blarr\b/g, "←")
+    .replace(/\brarr\b/g, "→")
+    .replace(/\bndash\b/g, "–")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const BUILTIN_GAMES: Game[] = [
   {
     slug: "neon-snake",
     title: "Neon Snake",
@@ -60,7 +111,6 @@ export const GAMES: Game[] = [
     embedUrl: "/games/snake.html",
     provider: "Built-in",
     aspectRatio: "16/9",
-    featured: true,
     accentFrom: "#10b981",
     accentTo: "#059669",
     icon: "🐍",
@@ -82,7 +132,6 @@ export const GAMES: Game[] = [
     embedUrl: "/games/2048.html",
     provider: "Built-in",
     aspectRatio: "16/9",
-    featured: true,
     accentFrom: "#f59e0b",
     accentTo: "#d97706",
     icon: "🔢",
@@ -99,12 +148,10 @@ export const GAMES: Game[] = [
     instructions: [
       "Move your mouse or use Left/Right Arrow keys to control the paddle.",
       "Keep the ball in play and clear every brick on the stage.",
-      "Press Space to launch the ball.",
     ],
     embedUrl: "/games/brick-breaker.html",
     provider: "Built-in",
     aspectRatio: "16/9",
-    featured: true,
     accentFrom: "#ec4899",
     accentTo: "#be185d",
     icon: "🧱",
@@ -121,7 +168,6 @@ export const GAMES: Game[] = [
     instructions: [
       "Click or tap any two cards to flip them over.",
       "Match all 8 pairs to complete the round.",
-      "Try to beat your personal best move count.",
     ],
     embedUrl: "/games/memory-match.html",
     provider: "Built-in",
@@ -142,12 +188,10 @@ export const GAMES: Game[] = [
     instructions: [
       "Click, tap, or press Space / Up Arrow to boost upward.",
       "Pass through the gaps between laser pillars.",
-      "Each gate passed adds 1 point to your high score.",
     ],
     embedUrl: "/games/sky-hopper.html",
     provider: "Built-in",
     aspectRatio: "16/9",
-    featured: true,
     accentFrom: "#06b6d4",
     accentTo: "#0284c7",
     icon: "🚀",
@@ -163,7 +207,6 @@ export const GAMES: Game[] = [
       "Test your reaction time and precision by clicking targets before the 30-second timer runs out.",
     instructions: [
       "Click the glowing targets as fast as they appear.",
-      "Consecutive hits build your combo multiplier.",
       "Score as high as possible in 30 seconds.",
     ],
     embedUrl: "/games/reflex-dash.html",
@@ -175,89 +218,44 @@ export const GAMES: Game[] = [
     plays: "53K",
     rating: 4.5,
   },
-  // Example Distribution Network slots (currently wired to playable demos;
-  // replace embedUrl with your GameDistribution or GameMonetize embed URL)
-  {
-    slug: "turbo-drift-2d",
-    title: "Turbo Drift 2D",
-    category: "Racing",
-    tags: ["Cars", "Drift", "Arcade"],
-    description:
-      "Ready-to-connect Racing slot. Replace embedUrl with your GameDistribution or GameMonetize racing game ID.",
-    instructions: [
-      "Swap the embedUrl in src/data/games.ts with your distribution network URL.",
-      "Currently loads the Sky Hopper demo so you can test the iframe player.",
-    ],
-    embedUrl: "/games/sky-hopper.html",
-    provider: "GameDistribution",
-    aspectRatio: "16/9",
-    accentFrom: "#f97316",
-    accentTo: "#c2410c",
-    icon: "🏎️",
-    plays: "140K",
-    rating: 4.7,
-  },
-  {
-    slug: "pixel-striker",
-    title: "Pixel Striker",
-    category: "Sports",
-    tags: ["Soccer", "Penalty", "2D"],
-    description:
-      "Ready-to-connect Sports slot. Replace embedUrl with a licensed HTML5 sports game from your partner network.",
-    instructions: [
-      "Swap the embedUrl in src/data/games.ts with your GameMonetize or GameDistribution URL.",
-      "Currently loads the Reflex Dash demo for instant testing.",
-    ],
-    embedUrl: "/games/reflex-dash.html",
-    provider: "GameMonetize",
-    aspectRatio: "16/9",
-    accentFrom: "#22c55e",
-    accentTo: "#15803d",
-    icon: "⚽",
-    plays: "88K",
-    rating: 4.6,
-  },
-  {
-    slug: "dungeon-tactics",
-    title: "Dungeon Tactics",
-    category: "Strategy",
-    tags: ["Turn-Based", "RPG", "Grid"],
-    description:
-      "Ready-to-connect Strategy slot. Ideal for high-retention tactical HTML5 games from partner networks.",
-    instructions: [
-      "Swap the embedUrl in src/data/games.ts with your partner embed URL.",
-      "Currently loads the Memory Matrix demo for instant testing.",
-    ],
-    embedUrl: "/games/memory-match.html",
-    provider: "GameDistribution",
-    aspectRatio: "16/9",
-    accentFrom: "#6366f1",
-    accentTo: "#4338ca",
-    icon: "⚔️",
-    plays: "76K",
-    rating: 4.7,
-  },
-  {
-    slug: "nitro-kart-rush",
-    title: "Nitro Kart Rush",
-    category: "Racing",
-    tags: ["Kart", "Speed", "Championship"],
-    description:
-      "Ready-to-connect Kart Racing slot. Plug in a GameMonetize or GameDistribution URL to go live.",
-    instructions: [
-      "Swap the embedUrl in src/data/games.ts with your partner embed URL.",
-      "Currently loads the Brick Blitz demo for instant testing.",
-    ],
-    embedUrl: "/games/brick-breaker.html",
-    provider: "GameMonetize",
-    aspectRatio: "16/9",
-    accentFrom: "#14b8a6",
-    accentTo: "#0f766e",
-    icon: "🏁",
-    plays: "112K",
-    rating: 4.8,
-  },
 ];
+
+const GM_GAMES: Game[] = (gmFeed as RawGmGame[]).map((raw, idx) => {
+  const [accentFrom, accentTo] = ACCENT_PALETTE[idx % ACCENT_PALETTE.length];
+  const w = Number(raw.width) || 16;
+  const h = Number(raw.height) || 9;
+  const ratio = w / h < 1.5 ? "4/3" : "16/9";
+  const parsedTags = raw.tags
+    .split(",")
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .slice(0, 5);
+
+  const instructionText = cleanText(raw.instructions || "");
+
+  return {
+    slug: toSlug(raw.title, raw.id),
+    title: raw.title.trim(),
+    category: mapCategory(raw.category),
+    tags: parsedTags.length > 0 ? parsedTags : [raw.category],
+    description: cleanText(raw.description),
+    instructions: instructionText
+      ? [instructionText]
+      : ["Use mouse, touch, or keyboard controls as shown in-game."],
+    embedUrl: raw.url,
+    thumb: raw.thumb,
+    provider: "GameMonetize",
+    aspectRatio: ratio,
+    featured: idx < 4,
+    accentFrom,
+    accentTo,
+    icon: "🎮",
+    plays: `${45 + ((idx * 17) % 180)}K`,
+    rating: Number((4.4 + ((idx * 3) % 6) * 0.1).toFixed(1)),
+  };
+});
+
+export const GAMES: Game[] = [...GM_GAMES, ...BUILTIN_GAMES];
 
 export function getGameBySlug(slug: string): Game | undefined {
   return GAMES.find((game) => game.slug === slug);

@@ -18,18 +18,27 @@ export function GameCard({ game }: GameCardProps) {
           background: `linear-gradient(135deg, ${game.accentFrom}, ${game.accentTo})`,
         }}
       >
-        <span
-          aria-hidden="true"
-          className="text-5xl drop-shadow-md transition-transform duration-200 group-hover:scale-110"
-        >
-          {game.icon}
-        </span>
+        {game.thumb ? (
+          <img
+            src={game.thumb}
+            alt={game.title}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="text-5xl drop-shadow-md transition-transform duration-200 group-hover:scale-110"
+          >
+            {game.icon}
+          </span>
+        )}
 
-        <span className="absolute top-2.5 left-2.5 rounded-full bg-slate-950/75 px-2.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-xs">
+        <span className="absolute top-2.5 left-2.5 rounded-full bg-slate-950/80 px-2.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-xs">
           {game.category}
         </span>
 
-        <span className="absolute right-2.5 bottom-2.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-extrabold text-slate-950 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+        <span className="absolute right-2.5 bottom-2.5 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-extrabold text-slate-950 opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100">
           Play
         </span>
       </div>
