@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memory Matrix</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0d102b;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      gap: 14px;
+      padding: 12px;
+    }
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: min(92vw, 360px);
+      font-weight: 700;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      width: min(92vw, 360px);
+    }
+    .card {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 2px solid #4c1d95;
+      background: #1e1b4b;
+      color: #f8fafc;
+      font-size: 1.75rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .card.open { background: #6d28d9; border-color: #a78bfa; }
+    .card.matched { background: #065f46; border-color: #34d399; }
+    button.reset {
+      background: #8b5cf6;
+      color: #ffffff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <span>Moves: <strong id="moves">0</strong></span>
+    <span>Matches: <strong id="matches">0/8</strong></span>
+    <button class="reset" id="restartBtn" type="button">Reset</button>
+  </div>
+  <div id="board" class="board"></div>
+  <script>
+    const icons = ["🚀", "🎮", "⚡", "🔥", "💎", "👾", "🏆", "🌟"];
+    const boardEl = document.getElementById("board");
+    const movesEl = document.getElementById("moves");
+    const matchesEl = document.getElementById("matches");
+    const restartBtn = document.getElementById("restartBtn");
+
+    let cards = [], flipped = [], moves = 0, matches = 0, locked = false;
+
+    function init() {
+      cards = [...icons, ...icons]
+        .sort(() => Math.random() - 0.5)
+        .map((icon, idx) => ({ id: idx, icon, open: false, matched: false }));
+      flipped = [];
+      moves = 0;
+      matches = 0;
+      locked = false;
+      render();
+    }
+
+    function flip(card) {
+      if (locked || card.open || card.matched) return;
+      card.open = true;
+      flipped.push(card);
+      render();
+      if (flipped.length === 2) {
+        moves++;
+        locked = true;
+        const [a, b] = flipped;
+        if (a.icon === b.icon) {
+          a.matched = true;
+          b.matched = true;
+          matches++;
+          flipped = [];
+          locked = false;
+          render();
+        } else {
+          setTimeout(() => {
+            a.open = false;
+            b.open = false;
+            flipped = [];
+            locked = false;
+            render();
+          }, 650);
+        }
+      }
+    }
+
+    function render() {
+      movesEl.textContent = String(moves);
+      matchesEl.textContent = `${matches}/8`;
+      boardEl.innerHTML = "";
+      for (const c of cards) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "card" + (c.matched ? " matched" : c.open ? " open" : "");
+        btn.textContent = c.open || c.matched ? c.icon : "?";
+        btn.addEventListener("click", () => flip(c));
+        boardEl.appendChild(btn);
+      }
+    }
+
+    restartBtn.addEventListener("click", init);
+    init();
+  </script>
+</body>
+</html>

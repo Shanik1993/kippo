@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sky Hopper</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #041527;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      gap: 10px;
+      padding: 12px;
+    }
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: min(94vw, 520px);
+      font-weight: 700;
+    }
+    canvas {
+      background: linear-gradient(180deg, #07213d 0%, #0b335c 100%);
+      border: 2px solid #06b6d4;
+      border-radius: 12px;
+      width: min(94vw, 520px);
+      aspect-ratio: 16 / 10;
+      cursor: pointer;
+    }
+    button {
+      background: #06b6d4;
+      color: #042129;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <span>Score: <strong id="score">0</strong></span>
+    <span>Click or Space to Boost</span>
+    <button id="restartBtn" type="button">Restart</button>
+  </div>
+  <canvas id="c" width="520" height="325"></canvas>
+  <script>
+    const canvas = document.getElementById("c");
+    const ctx = canvas.getContext("2d");
+    const scoreEl = document.getElementById("score");
+    const restartBtn = document.getElementById("restartBtn");
+
+    let bird, pipes, score, over, frame;
+
+    function init() {
+      bird = { x: 110, y: 150, vy: 0, r: 12 };
+      pipes = [];
+      score = 0;
+      over = false;
+      frame = 0;
+      scoreEl.textContent = "0";
+    }
+
+    function boost() {
+      if (over) { init(); return; }
+      bird.vy = -5.4;
+    }
+
+    canvas.addEventListener("pointerdown", boost);
+    window.addEventListener("keydown", (e) => {
+      if (e.key === " " || e.key === "ArrowUp") {
+        e.preventDefault();
+        boost();
+      }
+    });
+    restartBtn.addEventListener("click", init);
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (!over) {
+        frame++;
+        bird.vy += 0.28;
+        bird.y += bird.vy;
+
+        if (frame % 95 === 0) {
+          const gap = 104;
+          const topH = 40 + Math.random() * (canvas.height - gap - 80);
+          pipes.push({ x: canvas.width, topH, gap, w: 42, passed: false });
+        }
+
+        for (const p of pipes) {
+          p.x -= 2.6;
+          if (!p.passed && p.x + p.w < bird.x) {
+            p.passed = true;
+            score++;
+            scoreEl.textContent = String(score);
+          }
+          if (
+            bird.x + bird.r > p.x &&
+            bird.x - bird.r < p.x + p.w &&
+            (bird.y - bird.r < p.topH || bird.y + bird.r > p.topH + p.gap)
+          ) {
+            over = true;
+          }
+        }
+        pipes = pipes.filter((p) => p.x + p.w > -10);
+        if (bird.y + bird.r > canvas.height || bird.y - bird.r < 0) over = true;
+      }
+
+      ctx.fillStyle = "#22d3ee";
+      for (const p of pipes) {
+        ctx.fillRect(p.x, 0, p.w, p.topH);
+        ctx.fillRect(p.x, p.topH + p.gap, p.w, canvas.height - (p.topH + p.gap));
+      }
+
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.arc(bird.x, bird.y, bird.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (over) {
+        ctx.fillStyle = "rgba(4,21,39,0.75)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#f8fafc";
+        ctx.textAlign = "center";
+        ctx.font = "bold 26px system-ui";
+        ctx.fillText("Crashed! Click or Space to Retry", canvas.width / 2, canvas.height / 2);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    init();
+    loop();
+  </script>
+</body>
+</html>

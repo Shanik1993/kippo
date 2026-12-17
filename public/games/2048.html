@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber 2048</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0b132b;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      gap: 14px;
+      padding: 12px;
+    }
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: min(92vw, 360px);
+      font-weight: 700;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: #1c2541;
+      padding: 12px;
+      border-radius: 14px;
+      width: min(92vw, 360px);
+      aspect-ratio: 1 / 1;
+    }
+    .cell {
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 1.5rem;
+      background: #3a506b;
+      color: #f8fafc;
+    }
+    button {
+      background: #f59e0b;
+      color: #1c1917;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hint { font-size: 0.875rem; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <span>Score: <strong id="score">0</strong></span>
+    <button id="restartBtn" type="button">New Game</button>
+  </div>
+  <div id="grid" class="grid"></div>
+  <div class="hint">Use Arrow Keys or WASD to merge tiles</div>
+  <script>
+    const gridEl = document.getElementById("grid");
+    const scoreEl = document.getElementById("score");
+    const restartBtn = document.getElementById("restartBtn");
+    const colors = {
+      0: ["#263554", "#94a3b8"],
+      2: ["#e2e8f0", "#0f172a"],
+      4: ["#fde68a", "#0f172a"],
+      8: ["#fb923c", "#ffffff"],
+      16: ["#f97316", "#ffffff"],
+      32: ["#ef4444", "#ffffff"],
+      64: ["#dc2626", "#ffffff"],
+      128: ["#eab308", "#0f172a"],
+      256: ["#84cc16", "#0f172a"],
+      512: ["#10b981", "#ffffff"],
+      1024: ["#06b6d4", "#ffffff"],
+      2048: ["#8b5cf6", "#ffffff"],
+    };
+    let board, score;
+
+    function init() {
+      board = Array.from({ length: 4 }, () => Array(4).fill(0));
+      score = 0;
+      addTile();
+      addTile();
+      render();
+    }
+
+    function addTile() {
+      const empty = [];
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          if (board[r][c] === 0) empty.push([r, c]);
+        }
+      }
+      if (!empty.length) return;
+      const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+      board[r][c] = Math.random() < 0.9 ? 2 : 4;
+    }
+
+    function slide(row) {
+      const filtered = row.filter((v) => v !== 0);
+      for (let i = 0; i < filtered.length - 1; i++) {
+        if (filtered[i] === filtered[i + 1]) {
+          filtered[i] *= 2;
+          score += filtered[i];
+          filtered[i + 1] = 0;
+        }
+      }
+      const next = filtered.filter((v) => v !== 0);
+      while (next.length < 4) next.push(0);
+      return next;
+    }
+
+    function move(dir) {
+      const prev = JSON.stringify(board);
+      if (dir === "left") {
+        board = board.map((r) => slide(r));
+      } else if (dir === "right") {
+        board = board.map((r) => slide([...r].reverse()).reverse());
+      } else if (dir === "up") {
+        for (let c = 0; c < 4; c++) {
+          const col = slide([board[0][c], board[1][c], board[2][c], board[3][c]]);
+          for (let r = 0; r < 4; r++) board[r][c] = col[r];
+        }
+      } else if (dir === "down") {
+        for (let c = 0; c < 4; c++) {
+          const col = slide([board[3][c], board[2][c], board[1][c], board[0][c]]).reverse();
+          for (let r = 0; r < 4; r++) board[r][c] = col[r];
+        }
+      }
+      if (JSON.stringify(board) !== prev) {
+        addTile();
+        render();
+      }
+    }
+
+    function render() {
+      scoreEl.textContent = String(score);
+      gridEl.innerHTML = "";
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const v = board[r][c];
+          const [bg, fg] = colors[v] || ["#6366f1", "#ffffff"];
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          cell.style.background = bg;
+          cell.style.color = fg;
+          cell.textContent = v ? String(v) : "";
+          gridEl.appendChild(cell);
+        }
+      }
+    }
+
+    window.addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) e.preventDefault();
+      if (k === "arrowleft" || k === "a") move("left");
+      else if (k === "arrowright" || k === "d") move("right");
+      else if (k === "arrowup" || k === "w") move("up");
+      else if (k === "arrowdown" || k === "s") move("down");
+    });
+
+    restartBtn.addEventListener("click", init);
+    init();
+  </script>
+</body>
+</html>

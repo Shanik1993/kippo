@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Snake</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #061024;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      gap: 12px;
+      padding: 12px;
+    }
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: min(92vw, 480px);
+      font-weight: 700;
+    }
+    canvas {
+      background: #0b1b3a;
+      border: 2px solid #10b981;
+      border-radius: 12px;
+      width: min(92vw, 480px);
+      height: min(92vw, 480px);
+      max-height: 72dvh;
+      max-width: 72dvh;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      font-size: 0.875rem;
+      color: #94a3b8;
+    }
+    button {
+      background: #10b981;
+      color: #04130e;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <span>Score: <strong id="score">0</strong></span>
+    <span>Best: <strong id="best">0</strong></span>
+    <button id="restartBtn" type="button">Restart</button>
+  </div>
+  <canvas id="board" width="400" height="400"></canvas>
+  <div class="controls">Use Arrow Keys or WASD to move • Space to restart</div>
+  <script>
+    const canvas = document.getElementById("board");
+    const ctx = canvas.getContext("2d");
+    const scoreEl = document.getElementById("score");
+    const bestEl = document.getElementById("best");
+    const restartBtn = document.getElementById("restartBtn");
+
+    const grid = 20;
+    const tiles = canvas.width / grid;
+    let snake, dir, nextDir, food, score, best = 0, over = false;
+
+    function reset() {
+      snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+      dir = { x: 1, y: 0 };
+      nextDir = { x: 1, y: 0 };
+      score = 0;
+      over = false;
+      scoreEl.textContent = "0";
+      spawnFood();
+    }
+
+    function spawnFood() {
+      do {
+        food = {
+          x: Math.floor(Math.random() * tiles),
+          y: Math.floor(Math.random() * tiles),
+        };
+      } while (snake.some((s) => s.x === food.x && s.y === food.y));
+    }
+
+    function tick() {
+      if (over) return;
+      dir = nextDir;
+      const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+      if (
+        head.x < 0 ||
+        head.y < 0 ||
+        head.x >= tiles ||
+        head.y >= tiles ||
+        snake.some((s) => s.x === head.x && s.y === head.y)
+      ) {
+        over = true;
+        draw();
+        return;
+      }
+      snake.unshift(head);
+      if (head.x === food.x && head.y === food.y) {
+        score += 10;
+        scoreEl.textContent = String(score);
+        if (score > best) {
+          best = score;
+          bestEl.textContent = String(best);
+        }
+        spawnFood();
+      } else {
+        snake.pop();
+      }
+      draw();
+    }
+
+    function draw() {
+      ctx.fillStyle = "#0b1b3a";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#f43f5e";
+      ctx.beginPath();
+      ctx.arc(food.x * grid + grid / 2, food.y * grid + grid / 2, grid * 0.38, 0, Math.PI * 2);
+      ctx.fill();
+
+      snake.forEach((seg, idx) => {
+        ctx.fillStyle = idx === 0 ? "#34d399" : "#10b981";
+        ctx.fillRect(seg.x * grid + 2, seg.y * grid + 2, grid - 4, grid - 4);
+      });
+
+      if (over) {
+        ctx.fillStyle = "rgba(6, 16, 36, 0.78)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#f8fafc";
+        ctx.textAlign = "center";
+        ctx.font = "bold 28px system-ui";
+        ctx.fillText("Game Over!", canvas.width / 2, canvas.height / 2 - 10);
+        ctx.font = "16px system-ui";
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText("Press Space or Restart", canvas.width / 2, canvas.height / 2 + 22);
+      }
+    }
+
+    window.addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) {
+        e.preventDefault();
+      }
+      if (k === " " && over) { reset(); draw(); return; }
+      if ((k === "arrowup" || k === "w") && dir.y !== 1) nextDir = { x: 0, y: -1 };
+      else if ((k === "arrowdown" || k === "s") && dir.y !== -1) nextDir = { x: 0, y: 1 };
+      else if ((k === "arrowleft" || k === "a") && dir.x !== 1) nextDir = { x: -1, y: 0 };
+      else if ((k === "arrowright" || k === "d") && dir.x !== -1) nextDir = { x: 1, y: 0 };
+    });
+
+    restartBtn.addEventListener("click", () => { reset(); draw(); });
+    reset();
+    draw();
+    setInterval(tick, 110);
+  </script>
+</body>
+</html>
