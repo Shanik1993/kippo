@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORIES, type Game, type GameCategory } from "@/data/games";
 import { GameCard } from "./GameCard";
 
@@ -8,7 +8,7 @@ interface GameCatalogProps {
   games: Game[];
 }
 
-const PAGE_SIZE = 48;
+const PAGE_SIZE = 96;
 
 export function GameCatalog({ games }: GameCatalogProps) {
   const [query, setQuery] = useState("");
@@ -16,6 +16,7 @@ export function GameCatalog({ games }: GameCatalogProps) {
     "All"
   );
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -34,6 +35,24 @@ export function GameCatalog({ games }: GameCatalogProps) {
 
   const visibleGames = filtered.slice(0, visibleCount);
   const hasMore = visibleCount < filtered.length;
+
+  useEffect(() => {
+    if (!hasMore) return;
+    const el = sentinelRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisibleCount((c) => Math.min(filtered.length, c + PAGE_SIZE));
+        }
+      },
+      { rootMargin: "600px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasMore, filtered.length]);
 
   function handleSearchChange(value: string) {
     setQuery(value);
@@ -98,8 +117,7 @@ export function GameCatalog({ games }: GameCatalogProps) {
             : `${selectedCategory} Games`}
         </h2>
         <p className="text-sm text-slate-300" aria-live="polite">
-          Showing {visibleGames.length} of {filtered.length}{" "}
-          {filtered.length === 1 ? "game" : "games"}
+          {filtered.length} {filtered.length === 1 ? "game" : "games"}
         </p>
       </div>
 
@@ -110,17 +128,8 @@ export function GameCatalog({ games }: GameCatalogProps) {
               <GameCard key={game.slug} game={game} />
             ))}
           </div>
-
           {hasMore ? (
-            <div className="flex justify-center pt-4">
-              <button
-                type="button"
-                onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-                className="rounded-2xl bg-sky-400 px-6 py-3 text-sm font-extrabold text-slate-950 shadow-lg transition hover:bg-sky-300"
-              >
-                Load More Games ({filtered.length - visibleGames.length} left)
-              </button>
-            </div>
+            <div ref={sentinelRef} aria-hidden="true" className="h-4 w-full" />
           ) : null}
         </>
       ) : (
