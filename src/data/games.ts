@@ -95,131 +95,6 @@ function cleanText(text: string): string {
     .trim();
 }
 
-const BUILTIN_GAMES: Game[] = [
-  {
-    slug: "neon-snake",
-    title: "Neon Snake",
-    category: "Arcade",
-    tags: ["Classic", "Retro", "Single Player"],
-    description:
-      "Guide the glowing neon serpent across the grid, collect energy orbs to grow longer, and avoid crashing into walls or your own tail.",
-    instructions: [
-      "Use Arrow keys or WASD to steer the snake.",
-      "Collect glowing orbs to score points and increase speed.",
-      "Press Space to pause or restart after a crash.",
-    ],
-    embedUrl: "/games/snake.html",
-    provider: "Built-in",
-    aspectRatio: "16/9",
-    accentFrom: "#10b981",
-    accentTo: "#059669",
-    icon: "🐍",
-    plays: "128K",
-    rating: 4.8,
-  },
-  {
-    slug: "cyber-2048",
-    title: "Cyber 2048",
-    category: "Puzzle",
-    tags: ["Math", "Brain", "Logic"],
-    description:
-      "Slide numbered tiles across the 4x4 board to merge matching powers of two and reach the coveted 2048 tile.",
-    instructions: [
-      "Use Arrow keys or WASD to slide all tiles in one direction.",
-      "Matching numbers merge into their sum.",
-      "Plan ahead so the board does not fill up.",
-    ],
-    embedUrl: "/games/2048.html",
-    provider: "Built-in",
-    aspectRatio: "16/9",
-    accentFrom: "#f59e0b",
-    accentTo: "#d97706",
-    icon: "🔢",
-    plays: "215K",
-    rating: 4.9,
-  },
-  {
-    slug: "brick-blitz",
-    title: "Brick Blitz",
-    category: "Arcade",
-    tags: ["Breakout", "Fast-Paced", "Retro"],
-    description:
-      "Bounce the plasma ball off your paddle to shatter layers of neon bricks before you run out of lives.",
-    instructions: [
-      "Move your mouse or use Left/Right Arrow keys to control the paddle.",
-      "Keep the ball in play and clear every brick on the stage.",
-    ],
-    embedUrl: "/games/brick-breaker.html",
-    provider: "Built-in",
-    aspectRatio: "16/9",
-    accentFrom: "#ec4899",
-    accentTo: "#be185d",
-    icon: "🧱",
-    plays: "94K",
-    rating: 4.7,
-  },
-  {
-    slug: "memory-matrix",
-    title: "Memory Matrix",
-    category: "Strategy",
-    tags: ["Memory", "Cards", "Casual"],
-    description:
-      "Flip cards two at a time to uncover matching pairs in as few moves as possible.",
-    instructions: [
-      "Click or tap any two cards to flip them over.",
-      "Match all 8 pairs to complete the round.",
-    ],
-    embedUrl: "/games/memory-match.html",
-    provider: "Built-in",
-    aspectRatio: "16/9",
-    accentFrom: "#8b5cf6",
-    accentTo: "#6d28d9",
-    icon: "🃏",
-    plays: "67K",
-    rating: 4.6,
-  },
-  {
-    slug: "sky-hopper",
-    title: "Sky Hopper",
-    category: "Action",
-    tags: ["Endless", "Reflex", "Skill"],
-    description:
-      "Tap or press Space to keep your cyber glider airborne and weave cleanly through narrowing energy gates.",
-    instructions: [
-      "Click, tap, or press Space / Up Arrow to boost upward.",
-      "Pass through the gaps between laser pillars.",
-    ],
-    embedUrl: "/games/sky-hopper.html",
-    provider: "Built-in",
-    aspectRatio: "16/9",
-    accentFrom: "#06b6d4",
-    accentTo: "#0284c7",
-    icon: "🚀",
-    plays: "182K",
-    rating: 4.8,
-  },
-  {
-    slug: "reflex-dash",
-    title: "Reflex Dash",
-    category: "Sports",
-    tags: ["Speed", "Reaction", "Aim"],
-    description:
-      "Test your reaction time and precision by clicking targets before the 30-second timer runs out.",
-    instructions: [
-      "Click the glowing targets as fast as they appear.",
-      "Score as high as possible in 30 seconds.",
-    ],
-    embedUrl: "/games/reflex-dash.html",
-    provider: "Built-in",
-    aspectRatio: "16/9",
-    accentFrom: "#ef4444",
-    accentTo: "#b91c1c",
-    icon: "🎯",
-    plays: "53K",
-    rating: 4.5,
-  },
-];
-
 const seenIds = new Set<string>();
 const GM_GAMES: Game[] = (gmFeed as RawGmGame[])
   .filter((raw) => {
@@ -262,7 +137,7 @@ const GM_GAMES: Game[] = (gmFeed as RawGmGame[])
   };
 });
 
-export const GAMES: Game[] = [...GM_GAMES, ...BUILTIN_GAMES];
+export const GAMES: Game[] = GM_GAMES;
 
 export function getGameBySlug(slug: string): Game | undefined {
   return GAMES.find((game) => game.slug === slug);
