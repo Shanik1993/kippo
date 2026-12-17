@@ -16,12 +16,23 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://kippogames.com"
+  ),
   title: {
     default: "Kippo — Play Free Instant Browser Games",
     template: "%s | Kippo",
   },
   description:
     "Play free HTML5 arcade, puzzle, racing, sports, and strategy games directly in your browser with no downloads.",
+  openGraph: {
+    title: "Kippo — Play Free Instant Browser Games",
+    description:
+      "Play free HTML5 arcade, puzzle, racing, sports, and strategy games directly in your browser with no downloads.",
+    url: "https://kippogames.com",
+    siteName: "Kippo",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

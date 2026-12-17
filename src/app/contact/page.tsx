@@ -18,11 +18,7 @@ export default function ContactPage() {
       <div className="rounded-xl border border-white/10 bg-[#071330] p-4 text-sm text-slate-200">
         <p>
           <strong>Email:</strong>{" "}
-          <span className="text-sky-300">support@kippo.example.com</span>
-        </p>
-        <p className="mt-1 text-xs text-slate-400">
-          Update this address in <code>src/app/contact/page.tsx</code> before
-          deploying to production.
+          <span className="text-sky-300">support@kippogames.com</span>
         </p>
       </div>
     </article>
