@@ -220,7 +220,14 @@ const BUILTIN_GAMES: Game[] = [
   },
 ];
 
-const GM_GAMES: Game[] = (gmFeed as RawGmGame[]).map((raw, idx) => {
+const seenIds = new Set<string>();
+const GM_GAMES: Game[] = (gmFeed as RawGmGame[])
+  .filter((raw) => {
+    if (!raw.id || seenIds.has(raw.id)) return false;
+    seenIds.add(raw.id);
+    return true;
+  })
+  .map((raw, idx) => {
   const [accentFrom, accentTo] = ACCENT_PALETTE[idx % ACCENT_PALETTE.length];
   const w = Number(raw.width) || 16;
   const h = Number(raw.height) || 9;

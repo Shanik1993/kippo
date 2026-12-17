@@ -8,11 +8,14 @@ interface GameCatalogProps {
   games: Game[];
 }
 
+const PAGE_SIZE = 48;
+
 export function GameCatalog({ games }: GameCatalogProps) {
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<GameCategory | "All">(
     "All"
   );
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -29,6 +32,19 @@ export function GameCatalog({ games }: GameCatalogProps) {
     });
   }, [games, query, selectedCategory]);
 
+  const visibleGames = filtered.slice(0, visibleCount);
+  const hasMore = visibleCount < filtered.length;
+
+  function handleSearchChange(value: string) {
+    setQuery(value);
+    setVisibleCount(PAGE_SIZE);
+  }
+
+  function handleCategoryChange(cat: GameCategory | "All") {
+    setSelectedCategory(cat);
+    setVisibleCount(PAGE_SIZE);
+  }
+
   return (
     <section aria-labelledby="catalog-heading" className="space-y-6">
       <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#0f214d]/80 p-4 sm:flex-row sm:items-end sm:justify-between">
@@ -43,7 +59,7 @@ export function GameCatalog({ games }: GameCatalogProps) {
             id="game-search"
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Try snake, 2048, racing..."
             className="w-full rounded-xl border border-white/15 bg-[#071330] px-3.5 py-2 text-sm text-white placeholder:text-slate-400"
           />
@@ -61,7 +77,7 @@ export function GameCatalog({ games }: GameCatalogProps) {
                 key={cat}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setSelectedCategory(cat)}
+                onClick={() => handleCategoryChange(cat)}
                 className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                   active
                     ? "bg-sky-400 text-slate-950"
@@ -82,16 +98,31 @@ export function GameCatalog({ games }: GameCatalogProps) {
             : `${selectedCategory} Games`}
         </h2>
         <p className="text-sm text-slate-300" aria-live="polite">
-          {filtered.length} {filtered.length === 1 ? "game" : "games"}
+          Showing {visibleGames.length} of {filtered.length}{" "}
+          {filtered.length === 1 ? "game" : "games"}
         </p>
       </div>
 
-      {filtered.length > 0 ? (
-        <div className="game-grid">
-          {filtered.map((game) => (
-            <GameCard key={game.slug} game={game} />
-          ))}
-        </div>
+      {visibleGames.length > 0 ? (
+        <>
+          <div className="game-grid">
+            {visibleGames.map((game) => (
+              <GameCard key={game.slug} game={game} />
+            ))}
+          </div>
+
+          {hasMore ? (
+            <div className="flex justify-center pt-4">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                className="rounded-2xl bg-sky-400 px-6 py-3 text-sm font-extrabold text-slate-950 shadow-lg transition hover:bg-sky-300"
+              >
+                Load More Games ({filtered.length - visibleGames.length} left)
+              </button>
+            </div>
+          ) : null}
+        </>
       ) : (
         <div className="rounded-2xl border border-white/10 bg-[#0f214d]/60 p-8 text-center">
           <p className="text-base font-semibold text-white">
@@ -102,6 +133,7 @@ export function GameCatalog({ games }: GameCatalogProps) {
             onClick={() => {
               setQuery("");
               setSelectedCategory("All");
+              setVisibleCount(PAGE_SIZE);
             }}
             className="mt-3 rounded-xl bg-sky-400 px-4 py-2 text-sm font-bold text-slate-950"
           >
