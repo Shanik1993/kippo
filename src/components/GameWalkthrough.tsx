@@ -1,18 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
-declare global {
-  interface Window {
-    VIDEO_OPTIONS?: {
-      gameId: string;
-      width: string;
-      height: string;
-      color: string;
-      getAds: string;
-    };
-  }
-}
+import { useState } from "react";
 
 function extractGameMonetizeId(embedUrl: string): string | null {
   const match = embedUrl.match(/html5\.gamemonetize\.co\/([^/]+)/i);
@@ -28,33 +16,15 @@ export function GameWalkthrough({ embedUrl, title }: GameWalkthroughProps) {
   const gameId = extractGameMonetizeId(embedUrl);
   const [loaded, setLoaded] = useState(false);
 
-  useEffect(() => {
-    if (!loaded || !gameId) return;
-
-    window.VIDEO_OPTIONS = {
-      gameId,
-      width: "100%",
-      height: "420px",
-      color: "#38bdf8",
-      getAds: "true",
-    };
-
-    const existing = document.getElementById("gamemonetize-video-api");
-    if (existing) existing.remove();
-
-    const script = document.createElement("script");
-    script.id = "gamemonetize-video-api";
-    script.src = "https://api.gamemonetize.com/video.js";
-    script.async = true;
-    document.body.appendChild(script);
-
-    return () => {
-      const s = document.getElementById("gamemonetize-video-api");
-      if (s) s.remove();
-    };
-  }, [loaded, gameId]);
-
   if (!gameId) return null;
+
+  const domain =
+    typeof window !== "undefined" ? window.location.hostname : "kippogames.com";
+  const walkthroughUrl = `https://gamemonetize.video/index.php?domain=${encodeURIComponent(
+    domain
+  )}&gameid=${encodeURIComponent(gameId)}&game=${encodeURIComponent(
+    title
+  )}&getads=true&color=${encodeURIComponent("#38bdf8")}`;
 
   return (
     <section
@@ -84,9 +54,17 @@ export function GameWalkthrough({ embedUrl, title }: GameWalkthroughProps) {
 
       {loaded ? (
         <div
-          id="gamemonetize-video"
-          className="mt-4 min-h-[420px] w-full overflow-hidden rounded-xl bg-black/40"
-        />
+          className="mt-4 w-full overflow-hidden rounded-xl bg-black/40"
+          style={{ aspectRatio: "16 / 9" }}
+        >
+          <iframe
+            src={walkthroughUrl}
+            title={`${title} walkthrough video`}
+            className="h-full w-full border-0"
+            allowFullScreen
+            allow="autoplay; fullscreen"
+          />
+        </div>
       ) : null}
     </section>
   );
