@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AdSlot } from "@/components/AdSlot";
 import { GameCard } from "@/components/GameCard";
 import { GamePlayer } from "@/components/GamePlayer";
+import { GameWalkthrough } from "@/components/GameWalkthrough";
 import { GAMES, getGameBySlug, getRelatedGames } from "@/data/games";
 
 export function generateStaticParams() {
@@ -99,6 +100,8 @@ export default async function GamePage({
               ))}
             </div>
           </section>
+
+          <GameWalkthrough embedUrl={game.embedUrl} title={game.title} />
         </div>
 
         <aside className="space-y-6">
