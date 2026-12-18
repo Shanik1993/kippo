@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 90" width="728" height="90" role="img" aria-label="Play 2,000+ Free Browser Games on Kippo">
+  <defs>
+    <linearGradient id="bg728" x1="0" y1="0" x2="728" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071330" />
+      <stop offset="55%" stop-color="#133275" />
+      <stop offset="100%" stop-color="#312e81" />
+    </linearGradient>
+    <linearGradient id="logo728" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="55%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#EC4899" />
+    </linearGradient>
+    <linearGradient id="shine728" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <rect width="728" height="90" rx="14" fill="url(#bg728)" />
+  <rect x="1" y="1" width="726" height="88" rx="13" fill="none" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="2" />
+
+  <!-- Subtle animated light sweep -->
+  <rect x="-220" y="0" width="220" height="90" fill="url(#shine728)">
+    <animate attributeName="x" from="-220" to="760" dur="3.6s" repeatCount="indefinite" />
+  </rect>
+
+  <!-- Kippo Logo -->
+  <g transform="translate(18, 17)">
+    <rect width="56" height="56" rx="14" fill="url(#logo728)" />
+    <path d="M16 15v26a2.6 2.6 0 0 0 5.2 0v-9l11.8 10a2.6 2.6 0 1 0 3.4-4L25.8 28.5 36.4 18.6a2.6 2.6 0 1 0-3.6-3.8L21.2 25.5V15a2.6 2.6 0 0 0-5.2 0Z" fill="#FFFFFF" />
+    <circle cx="42" cy="15" r="3.8" fill="#FACC15">
+      <animate attributeName="r" values="3.4;4.6;3.4" dur="1.8s" repeatCount="indefinite" />
+    </circle>
+  </g>
+
+  <!-- Copy -->
+  <text x="90" y="38" fill="#FFFFFF" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="21" font-weight="800">
+    Play 2,000+ Free Browser Games on Kippo
+  </text>
+  <text x="90" y="62" fill="#CBD5E1" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600">
+    Instant Play • No Downloads • Action, Racing, Puzzle &amp; Sports
+  </text>
+
+  <!-- Animated CTA Button -->
+  <g transform="translate(566, 23)">
+    <rect width="142" height="44" rx="11" fill="#38BDF8">
+      <animate attributeName="fill" values="#38BDF8;#7DD3FC;#38BDF8" dur="2s" repeatCount="indefinite" />
+    </rect>
+    <text x="71" y="27" text-anchor="middle" fill="#050D22" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="900">
+      Play Now →
+    </text>
+  </g>
+</svg>

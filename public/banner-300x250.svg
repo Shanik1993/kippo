@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 250" width="300" height="250" role="img" aria-label="Play 2,000+ Free Browser Games on Kippo">
+  <defs>
+    <linearGradient id="bg300" x1="0" y1="0" x2="300" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071330" />
+      <stop offset="55%" stop-color="#133275" />
+      <stop offset="100%" stop-color="#312e81" />
+    </linearGradient>
+    <linearGradient id="logo300" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="55%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#EC4899" />
+    </linearGradient>
+    <linearGradient id="shine300" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <rect width="300" height="250" rx="18" fill="url(#bg300)" />
+  <rect x="1.5" y="1.5" width="297" height="247" rx="16.5" fill="none" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="2" />
+
+  <rect x="-140" y="0" width="140" height="250" fill="url(#shine300)">
+    <animate attributeName="x" from="-140" to="340" dur="3.6s" repeatCount="indefinite" />
+  </rect>
+
+  <!-- Kippo Logo -->
+  <g transform="translate(116, 24)">
+    <rect width="68" height="68" rx="18" fill="url(#logo300)" />
+    <path d="M20 19v30a3 3 0 0 0 6 0V38l14 12a3 3 0 1 0 4-4.6L31.4 34.4 44 22.8a3 3 0 1 0-4.2-4.4L26 31V19a3 3 0 0 0-6 0Z" fill="#FFFFFF" />
+    <circle cx="50" cy="18" r="4.5" fill="#FACC15">
+      <animate attributeName="r" values="4;5.4;4" dur="1.8s" repeatCount="indefinite" />
+    </circle>
+  </g>
+
+  <text x="150" y="122" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="900">
+    Kippo Games
+  </text>
+  <text x="150" y="146" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600">
+    2,000+ Free Instant Browser Games
+  </text>
+  <text x="150" y="166" text-anchor="middle" fill="#7DD3FC" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="700">
+    Action • Racing • Puzzle • Arcade
+  </text>
+
+  <g transform="translate(55, 186)">
+    <rect width="190" height="44" rx="12" fill="#38BDF8">
+      <animate attributeName="fill" values="#38BDF8;#7DD3FC;#38BDF8" dur="2s" repeatCount="indefinite" />
+    </rect>
+    <text x="95" y="27" text-anchor="middle" fill="#050D22" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="900">
+      Play Now →
+    </text>
+  </g>
+</svg>
